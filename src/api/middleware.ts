@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import { config } from "../config.js";
 import { respondWithError } from "./json.js";
+import { BadRequestError } from "./errors.js";
 
 export function middlewareLogResponse(
   req: Request,
@@ -26,7 +27,7 @@ export function middlewareMetricsInc(
   next();
 }
 
-export function errorMiddleWare(
+export function errorMiddleware(
   err: Error,
   _: Request,
   res: Response,
@@ -35,6 +36,10 @@ export function errorMiddleWare(
   let statusCode = 500;
   let message = "Something went wrong on our end";
 
+  if (err instanceof BadRequestError) {
+    statusCode = 400;
+    message = err.message;
+  }
   console.log(err.message);
 
   respondWithError(res, statusCode, message);

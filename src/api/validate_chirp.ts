@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import { BadRequestError } from "./errors.js";
 
 export async function handlerValidateChirp(req: Request, res: Response) {
   type parameters = {
@@ -7,7 +8,7 @@ export async function handlerValidateChirp(req: Request, res: Response) {
   const params: parameters = req.body;
 
   if (params.body.length > 140) {
-    throw new Error("Chirp is too long");
+    throw new BadRequestError("Chirp is too long. Max length is 140");
   }
   const cleanedBody: string[] = [];
   const profaneWords = new Set(["kerfuffle", "sharbert", "fornax"]);
