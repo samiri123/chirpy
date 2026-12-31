@@ -15,6 +15,13 @@
       "when": 1798730940351,
       "tag": "0001_tearful_songbird",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798745579318,
+      "tag": "0002_slim_jasper_sitwell",
+      "breakpoints": true
     }
   ]
 }

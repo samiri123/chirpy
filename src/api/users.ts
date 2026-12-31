@@ -1,21 +1,46 @@
 import { Request, Response } from "express";
-import { createUser } from "../db/queries/users.js";
-import { NewUser } from "../db/schema.js";
+import { createUser, getUserByEmail } from "../db/queries/users.js";
+import { NewUser, User } from "../db/schema.js";
 import { respondWithJSON } from "./json.js";
-import { BadRequestError } from "./errors.js";
+import { BadRequestError, NotFoundError, UnauthorizedError } from "./errors.js";
+import { checkPasswordHash, hashPassword } from "./auth.js";
+
+type parameters = {
+  email: string;
+  password: string;
+};
 
 export async function handlerCreateUser(req: Request, res: Response) {
-  type parameters = {
-    email: string;
-  };
   const params: parameters = req.body;
-  if (!params.email) {
+  if (!params.email || !params.password) {
     throw new BadRequestError("Missing required fields");
   }
-  const newUser: NewUser = {email: params.email}
+  const newUser: NewUser = {email: params.email, hashedPassword: await hashPassword(params.password)}
   const user = await createUser(newUser);
   if (!user) {
-    throw new Error(`User ${user} could not be creted`);
+    throw new NotFoundError(`User ${user} could not be creted`);
   }
   respondWithJSON(res, 201, user);
+}
+
+export async function handlerLogin(req: Request, res: Response) {
+  const params: parameters = req.body;
+  if (!params.email || !params.password) {
+    throw new BadRequestError("Missing required fields");
+  }
+  const user = await getUserByEmail(params.email);
+  if (!user) {
+    throw new NotFoundError(`User ${user} could not be creted`);
+  }
+  const valid = await checkPasswordHash(params.password, user.hashedPassword);
+  if (!valid) {
+    throw new UnauthorizedError("incorrect email or password");
+  }
+  const responseUser: User = {
+    id: user.id,
+    createdAt: user.createdAt,
+    updatedAt: user.updatedAt,
+    email: user.email,
+  }
+  respondWithJSON(res, 200, responseUser);
 }
