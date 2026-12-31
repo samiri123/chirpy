@@ -23,7 +23,7 @@ export function middlewareMetricsInc(
   res: Response,
   next: NextFunction,
 ) {
-  config.fileServerHits += 1;
+  config.api.fileServerHits += 1;
   next();
 }
 

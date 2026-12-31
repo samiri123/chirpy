@@ -1,11 +1,19 @@
 import express from "express";
-import { handlerReadiness } from "./api/readiness.js";
-import { errorMiddleware, middlewareLogResponse, middlewareMetricsInc } from "./api/middleware.js";
 import { handlerMetrics, handlerResetMetrics } from "./api/metrics.js";
+import { errorMiddleware, middlewareLogResponse, middlewareMetricsInc } from "./api/middleware.js";
+import { handlerReadiness } from "./api/readiness.js";
 import { handlerValidateChirp } from "./api/validate_chirp.js";
 
+import { drizzle } from "drizzle-orm/postgres-js";
+import { migrate } from "drizzle-orm/postgres-js/migrator";
+import postgres from "postgres";
+import { config } from "./config.js";
+
+const migrationClient = postgres(config.db.dbURL, { max: 1 });
+await migrate(drizzle(migrationClient), config.db.migrationConfig);
+
 const app = express();
-const PORT = 8080;
+const PORT = config.api.port;
 
 app.use(express.json()); // This middleware will get us the body of the request automatically
 app.use(middlewareLogResponse);
