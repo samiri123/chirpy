@@ -1,24 +1,13 @@
 import { Request, Response } from "express";
-import { BadRequestError } from "./errors.js";
+import { BadRequestError, NotFoundError } from "./errors.js";
 import { respondWithJSON } from "./json.js";
 import { NewChirp } from "../db/schema.js";
-import { createChirp } from "../db/queries/chirps.js";
+import { createChirp, getChirp, getChirps } from "../db/queries/chirps.js";
 
 type parameters = {
   body: string;
   userId: string;
 };
-
-export async function handlerCreateChirp(req: Request, res: Response) {
-  const params: parameters = req.body;
-  const newChirp: NewChirp = { body: validateChirp(params), userId: params.userId };
-  const chirp = await createChirp(newChirp);
-  if (!chirp) {
-    throw new Error(`Chirp ${chirp} could not be created`);
-  }
-  
-  respondWithJSON(res, 201, chirp);
-}
 
 function validateChirp(params: parameters) {
   if (!params.body) {
@@ -44,4 +33,39 @@ function getCleanedBody(body: string) {
     cleanedBody.push(word);
   }
   return cleanedBody.join(" ");
+}
+
+export async function handlerCreateChirp(req: Request, res: Response) {
+  const params: parameters = req.body;
+  const newChirp: NewChirp = { body: validateChirp(params), userId: params.userId };
+  const chirp = await createChirp(newChirp);
+  if (!chirp) {
+    throw new Error(`Chirp ${chirp} could not be created`);
+  }
+  
+  respondWithJSON(res, 201, chirp);
+}
+
+export async function handlerGetChips(req: Request, res: Response) {
+  const chirps = await getChirps();
+  if (chirps.length === 0 || !chirps) {
+    respondWithJSON(res, 200, {message: "There is no chirps currently for you!"})
+  }
+  respondWithJSON(res, 200, chirps)
+}
+
+export async function handlerGetChip(req: Request, res: Response) {
+  const { chirpId } = req.params;
+
+  if (!chirpId) {
+    throw new BadRequestError("Provide a chirp ID");
+  }
+  if (typeof chirpId !== "string") {
+    throw new BadRequestError("Invalid chirp ID");
+  }
+  const chirp = await getChirp(chirpId);
+  if (!chirp) {
+    throw new NotFoundError(`No chirp with id ${chirpId} found`)
+  }
+  respondWithJSON(res, 200, chirp);
 }
