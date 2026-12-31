@@ -2,12 +2,13 @@ import express from "express";
 import { handlerMetrics, handlerResetMetrics } from "./api/metrics.js";
 import { errorMiddleware, middlewareLogResponse, middlewareMetricsInc } from "./api/middleware.js";
 import { handlerReadiness } from "./api/readiness.js";
-import { handlerValidateChirp } from "./api/validate_chirp.js";
+import { handlerCreateChirp } from "./api/chirp.js";
 
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import { config } from "./config.js";
+import { handlerCreateUser } from "./api/users.js";
 
 const migrationClient = postgres(config.db.dbURL, { max: 1 });
 await migrate(drizzle(migrationClient), config.db.migrationConfig);
@@ -30,8 +31,12 @@ app.post("/admin/reset", (req, res, next) => {
   Promise.resolve(handlerResetMetrics(req, res)).catch(next);
 });
 
-app.post("/api/validate_chirp", (req, res, next) => {
-  Promise.resolve(handlerValidateChirp(req, res)).catch(next);
+app.post("/api/chirps", (req, res, next) => {
+  Promise.resolve(handlerCreateChirp(req, res)).catch(next);
+});
+
+app.post("/api/users", (req, res, next) => {
+  Promise.resolve(handlerCreateUser(req, res)).catch(next);
 });
 
 app.use(errorMiddleware); // This middleware will handle Errors automatically

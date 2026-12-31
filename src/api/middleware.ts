@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import { config } from "../config.js";
 import { respondWithError } from "./json.js";
-import { BadRequestError } from "./errors.js";
+import { BadRequestError, ForbiddenError, NotFoundError, UnauthorizedError } from "./errors.js";
 
 export function middlewareLogResponse(
   req: Request,
@@ -38,6 +38,15 @@ export function errorMiddleware(
 
   if (err instanceof BadRequestError) {
     statusCode = 400;
+    message = err.message;
+  } else if (err instanceof UnauthorizedError) {
+    statusCode = 401;
+    message = err.message;
+  } else if (err instanceof ForbiddenError) {
+    statusCode = 403;
+    message = err.message;
+  } else if (err instanceof NotFoundError) {
+    statusCode = 404;
     message = err.message;
   }
   console.log(err.message);

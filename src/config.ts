@@ -9,6 +9,7 @@ export type Config = {
 
 type APIConfig = {
   port: number;
+  platform: string;
   fileServerHits: number;
 };
 
@@ -33,6 +34,7 @@ function envOrThrow(key: string) {
 export const config: Config = {
   api: {
     port: parseInt(envOrThrow("PORT"), 10),
+    platform: envOrThrow("PLATFORM"),
     fileServerHits: 0,
   },
   db: {
