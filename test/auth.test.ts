@@ -1,13 +1,14 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import {
   checkPasswordHash,
+  extractBearerToken,
   hashPassword,
   makeJWT,
   validateJWT,
 } from "../src/api/auth.js";
 import { NewUser, User } from "../src/db/schema.js";
 import { createUser, resetUserTable } from "../src/db/queries/users.js";
-import { UnauthorizedError } from "../src/api/errors.js";
+import { BadRequestError, UnauthorizedError } from "../src/api/errors.js";
 
 describe("Password Hashing", () => {
   const password1 = "correctPassword123!";
@@ -104,3 +105,26 @@ describe("JWT token", async () => {
     expect(() => validateJWT(user2JWT, "secret2")).toThrow(UnauthorizedError);
   });
 });
+
+describe("Authorization Header", () => {
+
+  it("should return the token for correct header", () => {
+    expect(extractBearerToken("Bearer jwt")).toBe("jwt");
+  })
+
+  it("should fail when header is messing", () => {
+    expect(() => extractBearerToken("")).toThrow(BadRequestError);
+  })
+
+  it("should return token when header is too long", () => {
+    expect(extractBearerToken("Bearer jwt token")).toBe("jwt");
+  })
+
+  it("should fail when header is using other Schema than Bearar", () => {
+    expect(() => extractBearerToken("JWT jwt")).toThrow(BadRequestError);
+  })
+
+  it("should fail when header is messing jwt", () => {
+    expect(() => extractBearerToken("Bearer")).toThrow(BadRequestError);
+  })
+})

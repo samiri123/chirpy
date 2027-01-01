@@ -5,6 +5,7 @@ process.loadEnvFile();
 export type Config = {
   api: APIConfig;
   db: DBConfig;
+  jwt: JWTConfig;
 };
 
 type APIConfig = {
@@ -17,6 +18,13 @@ type DBConfig = {
   dbURL: string;
   migrationConfig: MigrationConfig;
 };
+
+type JWTConfig = {
+  defaultDuration: number;
+  secret: string;
+  issuer: string;
+};
+
 
 const migrationConfig: MigrationConfig = {
   migrationsFolder: "./src/db/migrations",
@@ -40,5 +48,10 @@ export const config: Config = {
   db: {
     dbURL: envOrThrow("DB_URL"),
     migrationConfig: migrationConfig,
+  },
+  jwt: {
+    defaultDuration: 60 * 60, // 1 hour in seconds
+    secret: envOrThrow("JWT_SECRET"),
+    issuer: "chirpy",
   },
 };

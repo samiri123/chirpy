@@ -1,6 +1,7 @@
 import * as argon2 from "argon2";
 import jwt, { JsonWebTokenError, JwtPayload } from "jsonwebtoken";
-import { UnauthorizedError } from "./errors.js";
+import { BadRequestError, UnauthorizedError } from "./errors.js";
+import { Request } from "express";
 
 export async function hashPassword(password: string) {
   const hash = await argon2.hash(password);
@@ -34,7 +35,7 @@ export function makeJWT(
   return jwt.sign(payload, secret, { algorithm: "HS256" });
 }
 
-export function validateJWT(tokenString: string, secret: string) {
+export function validateJWT(tokenString: string, secret: string): string {
   let decoded: Payload;
   try {
     decoded = jwt.verify(tokenString, secret) as JwtPayload;
@@ -50,4 +51,24 @@ export function validateJWT(tokenString: string, secret: string) {
     throw new UnauthorizedError("No user ID in token"); 
   }
   return decoded.sub;
+}
+
+export function extractBearerToken(header: string) {
+  const splitAuth = header.split(" ");
+  if (
+    splitAuth.length < 2 ||
+    splitAuth[0] !== "Bearer" ||
+    splitAuth[1] === ""
+  ) {
+    throw new BadRequestError("Malformed authorization header");
+  }
+  return splitAuth[1];
+}
+
+export function getBearerToken(req: Request): string {
+  const authHeader = req.get("authorization");
+  if (!authHeader) {
+    throw new UnauthorizedError("Authorization header messing");
+  }
+  return extractBearerToken(authHeader)
 }

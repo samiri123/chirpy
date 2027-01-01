@@ -2,7 +2,7 @@ import express from "express";
 import { handlerMetrics, handlerResetMetrics } from "./api/metrics.js";
 import { errorMiddleware, middlewareLogResponse, middlewareMetricsInc } from "./api/middleware.js";
 import { handlerReadiness } from "./api/readiness.js";
-import { handlerCreateChirp, handlerGetChip, handlerGetChips } from "./api/chirp.js";
+import { handlerCreateChirp, handlerGetChip, handlerGetChips } from "./api/chirps.js";
 
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
