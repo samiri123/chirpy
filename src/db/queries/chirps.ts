@@ -21,3 +21,7 @@ export async function getChirp(chirpId: string) {
   }
   return rows[0];
 }
+
+export async function deleteChirp(chirpId: string) {
+  await db.delete(chirps).where(eq(chirps.id, chirpId));
+}

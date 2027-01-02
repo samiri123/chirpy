@@ -8,12 +8,7 @@ export async function createUser(user: NewUser): Promise<User> {
     .values(user)
     .onConflictDoNothing()
     .returning();
-  return {
-    id: result.id,
-    createdAt: result.createdAt,
-    updatedAt: result.updatedAt,
-    email: result.email
-  };
+  return omit(result, ["hashedPassword"]);
 }
 
 export async function resetUserTable() {
@@ -26,4 +21,24 @@ export async function getUserByEmail(email: string) {
     return;
   }
   return raws[0];
+}
+
+export async function updateUser(
+  userId: string,
+  email: string,
+  hashedPassword: string,
+) : Promise<User>{
+  const [user] = await db
+    .update(users)
+    .set({ email: email, hashedPassword: hashedPassword })
+    .where(eq(users.id, userId)).returning();
+  return omit(user, ["hashedPassword"]) ?? undefined;
+}
+
+function omit<T extends object, K extends keyof T>(obj: T, keys: K[]): Omit<T, K>{
+  const result = { ...obj };
+  for (const key of keys) {
+    delete result[key];
+  }
+  return result;
 }

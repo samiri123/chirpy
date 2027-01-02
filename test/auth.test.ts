@@ -8,7 +8,7 @@ import {
 } from "../src/api/auth.js";
 import { NewUser, User } from "../src/db/schema.js";
 import { createUser, resetUserTable } from "../src/db/queries/users.js";
-import { BadRequestError, UnauthorizedError } from "../src/api/errors.js";
+import { BadRequestError, NotAuthenticated } from "../src/api/errors.js";
 
 describe("Password Hashing", () => {
   const password1 = "correctPassword123!";
@@ -92,17 +92,17 @@ describe("JWT token", async () => {
   });
 
   it("should throw Error for wrong secret", async () => {
-    expect(() => validateJWT(user1JWT, "secret")).toThrow(UnauthorizedError);
+    expect(() => validateJWT(user1JWT, "secret")).toThrow(NotAuthenticated);
   });
 
   it("should throw Error for wrong jwt token", async () => {
-    expect(() => validateJWT("wrong", "secret")).toThrow(UnauthorizedError);
+    expect(() => validateJWT("wrong", "secret")).toThrow(NotAuthenticated);
   });
 
   it("should throw Error after jwt token is expired", async () => {
     await new Promise((resolve) => setTimeout(resolve, 1000));
-    expect(() => validateJWT(user1JWT, "secret1")).toThrow(UnauthorizedError);
-    expect(() => validateJWT(user2JWT, "secret2")).toThrow(UnauthorizedError);
+    expect(() => validateJWT(user1JWT, "secret1")).toThrow(NotAuthenticated);
+    expect(() => validateJWT(user2JWT, "secret2")).toThrow(NotAuthenticated);
   });
 });
 

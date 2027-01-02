@@ -6,7 +6,7 @@ import { config } from "../config.js";
 import { createRefreshToken, getRefreshToken, revokToken } from "../db/queries/refresh_tokens.js";
 import { getUserByEmail } from "../db/queries/users.js";
 import { User } from "../db/schema.js";
-import { BadRequestError, NotFoundError, UnauthorizedError } from "./errors.js";
+import { BadRequestError, NotFoundError, NotAuthenticated } from "./errors.js";
 import { respondWithJSON } from "./json.js";
 
 export async function hashPassword(password: string) {
@@ -45,15 +45,15 @@ export function validateJWT(tokenString: string, secret: string): string {
   try {
     decoded = jwt.verify(tokenString, secret) as JwtPayload;
   } catch (err) {
-    throw new UnauthorizedError("Invalid token");
+    throw new NotAuthenticated("Invalid token");
   }
 
   if (decoded.iss !== config.jwt.issuer) {
-    throw new UnauthorizedError("Invalid issuer");
+    throw new NotAuthenticated("Invalid issuer");
   }
 
   if (!decoded.sub) {
-    throw new UnauthorizedError("No user ID in token"); 
+    throw new NotAuthenticated("No user ID in token"); 
   }
   return decoded.sub;
 }
@@ -73,7 +73,7 @@ export function extractBearerToken(header: string) {
 export function getBearerToken(req: Request): string {
   const authHeader = req.get("authorization");
   if (!authHeader) {
-    throw new UnauthorizedError("Authorization header messing");
+    throw new NotAuthenticated("Authorization header messing");
   }
   return extractBearerToken(authHeader)
 }
@@ -105,7 +105,7 @@ export async function handlerLogin(req: Request, res: Response) {
   }
   const valid = await checkPasswordHash(params.password, user.hashedPassword);
   if (!valid) {
-    throw new UnauthorizedError("incorrect email or password");
+    throw new NotAuthenticated("incorrect email or password");
   }
   const jwtToken = makeJWT(
     user.id,
@@ -138,7 +138,7 @@ export async function handlerRefreshToken(req: Request, res: Response) {
     Date.now() > dbToken.expiresAt.getTime() ||
     dbToken.revokedAt !== null
   ) {
-    throw new UnauthorizedError("Invalid refresh token");
+    throw new NotAuthenticated("Invalid refresh token");
   }
   
   respondWithJSON(res, 200, {
@@ -154,7 +154,7 @@ export async function handlerRevokeToken(req: Request, res: Response) {
   const headerToken = getBearerToken(req);
   const revokedToken = await revokToken(headerToken);
   if (!revokedToken) {
-    throw new UnauthorizedError("refresh token does not exits")
+    throw new NotAuthenticated("refresh token does not exits")
   }
   respondWithJSON(res, 204, {}); // request was successful, but no respond body since 204
 }
