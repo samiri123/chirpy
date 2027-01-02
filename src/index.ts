@@ -8,7 +8,8 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import { config } from "./config.js";
-import { handlerCreateUser, handlerLogin } from "./api/users.js";
+import { handlerCreateUser } from "./api/users.js";
+import { handlerLogin, handlerRefreshToken, handlerRevokeToken } from "./api/auth.js";
 
 const migrationClient = postgres(config.db.dbURL, { max: 1 });
 await migrate(drizzle(migrationClient), config.db.migrationConfig);
@@ -49,6 +50,14 @@ app.post("/api/users", (req, res, next) => {
 
 app.post("/api/login", (req, res, next) => {
   Promise.resolve(handlerLogin(req, res)).catch(next);
+});
+
+app.post("/api/refresh", (req, res, next) => {
+  Promise.resolve(handlerRefreshToken(req, res)).catch(next);
+});
+
+app.post("/api/revoke", (req, res, next) => {
+  Promise.resolve(handlerRevokeToken(req, res)).catch(next);
 });
 
 app.use(errorMiddleware); // This middleware will handle Errors automatically
